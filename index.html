@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+    <title>無聊程度測試 MO LIU MA?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              zen: ['"Zen Maru Gothic"', "sans-serif"]
+            },
+            colors: {
+              darkblue: "#1f3b73",
+              powder: "#9fc9ff",
+              skybase: "#dbefff"
+            },
+            keyframes: {
+              jump: {
+                "0%, 100%": { transform: "translateY(0)" },
+                "50%": { transform: "translateY(-6px)" }
+              }
+            },
+            animation: {
+              jump: "jump 1.8s ease-in-out infinite"
+            }
+          }
+        }
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Zen Maru Gothic", sans-serif;
+      }
+
+      .checker-bg {
+        background-color: #dbefff;
+        background-image:
+          linear-gradient(45deg, rgba(255, 255, 255, 0.5) 25%, transparent 25%),
+          linear-gradient(-45deg, rgba(255, 255, 255, 0.5) 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.5) 75%),
+          linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.5) 75%);
+        background-size: 28px 28px;
+        background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+      }
+    </style>
+  </head>
+  <body class="checker-bg text-slate-700">
+    <main class="min-h-[100dvh] px-4 py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+      <div class="mx-auto w-full max-w-xl">
+        <section id="page-start" class="rounded-2xl border-2 border-slate-800 bg-white/95 p-4 shadow-lg">
+          <p class="text-sm font-bold text-darkblue"><i class="fa-solid fa-star mr-1"></i>MO LIU LAB</p>
+          <h1 class="mt-2 text-3xl font-black leading-tight text-darkblue">
+            測試下你的無聊程度<br />
+            <span class="text-powder">MO LIU MA?</span>
+          </h1>
+          <p class="mt-2 text-sm text-slate-600">一齊玩下，睇下你係咪無聊界高手！</p>
+
+          <label for="nickname" class="mt-4 block text-sm font-bold text-darkblue">寫低一個無人認得你既名</label>
+          <input
+            id="nickname"
+            type="text"
+            placeholder="寫低一個無人認得你既名"
+            class="mt-2 w-full rounded-2xl border-2 border-slate-800 bg-white px-4 py-3 text-base text-slate-700 outline-none transition focus:ring-2 focus:ring-powder"
+          />
+
+          <button
+            id="start-btn"
+            class="cursor-pointer mt-4 w-full rounded-2xl border-2 border-slate-800 bg-darkblue px-4 py-3 text-base font-bold text-white transition active:scale-95 active:brightness-90 animate-jump"
+          >
+            <i class="fa-solid fa-play mr-2"></i>開始測試
+          </button>
+        </section>
+
+        <section id="page-quiz" class="hidden rounded-2xl border-2 border-slate-800 bg-white/95 p-4 shadow-lg">
+          <h2 class="text-2xl font-black text-darkblue">無聊行為選擇題</h2>
+          <p class="mt-2 text-sm text-slate-600">有做過就剔，冇做過就留白～（可多選）</p>
+          <div id="quiz-list" class="mt-4 grid gap-2"></div>
+          <button
+            id="result-btn"
+            class="cursor-pointer mt-4 w-full rounded-2xl border-2 border-slate-800 bg-darkblue px-4 py-3 text-base font-bold text-white transition active:scale-95 active:brightness-90"
+          >
+            <i class="fa-solid fa-star mr-2"></i>睇結果
+          </button>
+        </section>
+
+        <section id="page-result" class="hidden rounded-2xl border-2 border-slate-800 bg-white/95 p-4 shadow-lg">
+          <h2 class="text-2xl font-black text-darkblue">測試結果</h2>
+          <p class="mt-2 text-sm text-slate-600">你的無聊指數已分析完成！</p>
+          <div class="mt-3 rounded-2xl border-2 border-slate-800 bg-blue-50 p-3">
+            <p class="text-sm font-bold text-powder">總分</p>
+            <p id="score-text" class="mt-1 text-4xl font-black text-darkblue">0 / 16</p>
+          </div>
+
+          <h3 id="result-title" class="mt-4 text-3xl font-black text-powder"></h3>
+          <div id="result-trait" class="mt-3 whitespace-pre-line rounded-2xl border-2 border-slate-800 bg-white p-3 text-sm leading-7 text-slate-700"></div>
+          <div id="result-challenge" class="mt-3 whitespace-pre-line rounded-2xl border-2 border-slate-800 bg-white p-3 text-sm leading-7 text-slate-700"></div>
+          <div id="result-advice" class="mt-3 whitespace-pre-line rounded-2xl border-2 border-slate-800 bg-white p-3 text-sm leading-7 text-slate-700"></div>
+
+          <button
+            id="to-memo-btn"
+            class="cursor-pointer mt-4 w-full rounded-2xl border-2 border-slate-800 bg-darkblue px-4 py-3 text-base font-bold text-white transition active:scale-95 active:brightness-90"
+          >
+            下一步：去留言板 <i class="fa-solid fa-arrow-right ml-2"></i>
+          </button>
+        </section>
+
+        <section id="page-memo" class="hidden rounded-2xl border-2 border-slate-800 bg-white/95 p-4 shadow-lg">
+          <h2 class="text-2xl font-black text-darkblue">綜合終點站：留言牆 + 結語</h2>
+          <p class="mt-2 text-sm text-slate-600">叫人建議有d咩無聊建議，大家一齊貼 Memo！</p>
+          <div class="mt-3 flex gap-2">
+            <input
+              id="memo-input"
+              type="text"
+              placeholder="建議無聊點子"
+              class="min-w-0 flex-1 rounded-2xl border-2 border-slate-800 bg-white px-4 py-3 text-base outline-none transition focus:ring-2 focus:ring-powder"
+            />
+            <button
+              id="add-memo-btn"
+              class="cursor-pointer shrink-0 rounded-2xl border-2 border-slate-800 bg-blue-50 px-4 py-3 text-sm font-bold text-darkblue transition active:scale-95 active:brightness-90"
+            >
+              <i class="fa-solid fa-note-sticky"></i>
+            </button>
+          </div>
+
+          <div class="mt-4 max-h-[52dvh] overflow-auto rounded-2xl border-2 border-slate-800 bg-blue-50 p-3">
+            <div id="memo-list" class="grid gap-3"></div>
+          </div>
+
+          <p class="mt-4 text-sm leading-7 text-slate-600">
+            我們邀請你，一起參與一場大型體驗——<br />
+            從「無聊」開始，由「無重」出發，走向屬於你的「無限」。<br />
+            這個夏天，讓我們一起，認真地—無所事事。
+          </p>
+
+          <div class="mt-4 grid grid-cols-2 gap-2">
+            <button
+              id="reset-btn"
+              class="cursor-pointer rounded-2xl border-2 border-slate-800 bg-darkblue px-3 py-2 text-sm font-bold text-white transition active:scale-95 active:brightness-90"
+            >
+              再測一次
+            </button>
+            <button
+              id="clear-messages-btn"
+              class="cursor-pointer rounded-2xl border-2 border-slate-800 bg-white px-3 py-2 text-sm font-bold text-darkblue transition active:scale-95 active:brightness-90"
+            >
+              清除留言
+            </button>
+          </div>
+
+          <div class="mt-5 rounded-2xl border-2 border-slate-800 bg-blue-50 p-4 text-center">
+            <p class="font-bold text-darkblue">香港基督教服務處 深滙樂Teen會</p>
+            <p class="mt-1 font-bold text-darkblue">青年活動網上登記</p>
+            <p class="mt-1 font-bold text-darkblue">IG: SSPWHTC</p>
+            <div class="mx-auto mt-3 h-56 w-56 rounded-2xl border-2 border-slate-800 bg-white p-2">
+              <img id="qr-image" src="qr1.jpeg" alt="青年活動登記 QR Code" class="h-full w-full rounded-xl object-contain" />
+              <div id="qr-fallback" class="hidden h-full w-full items-center justify-center rounded-xl text-center text-darkblue">
+                <div>
+                  <i class="fa-solid fa-qrcode text-6xl"></i>
+                  <p class="mt-2 text-sm font-bold">未找到 qr1.jpeg 檔案</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const STORAGE_KEYS = {
+        nickname: "moliu_nickname",
+        messages: "moliu_messages",
+        score: "moliu_score"
+      };
+
+      const OPTIONS = [
+        "搓橡擦碎搓到成粒灰/一條線",
+        "用螢光筆油指甲",
+        "養菜蟲 餵佢食菜",
+        "望著粒冰溶化",
+        "在紙上不停畫圓圈",
+        "用 GOOGLE MAPS 睇自己屋企嘅街景",
+        "數對面大廈有幾多戶開燈",
+        "舉高膠袋扮放風箏",
+        "撕碎紙巾扮落雪",
+        "把一張紙不停對摺摺到超細粒",
+        "用一隻手指托著支筆鬥平衡",
+        "數老師既口頭襌次數",
+        "用擦膠及間尺扮發射器",
+        "望住時鐘既針一直行",
+        "上網搜尋自己中文全名",
+        "過馬路只踩黃色線"
+      ];
+
+      const RESULT_RULES = [
+        {
+          min: 0,
+          max: 3,
+          title: "認真摩人",
+          trait:
+            "行為／思想特徵:\n-專注力普遍良好\n-自我要求高，較多自我約束行為\n-內心較少接觸情緒、表面平靜",
+          challenge:
+            "可能面對的挑戰:\n-習慣性情緒壓抑，較常出現內耗\n-忽略精神疲累訊號，形成慢性壓力",
+          advice:
+            "建議:\n✅ 正常化無聊行為\n告訴自己：「無聊其實係腦袋休息方式。」\n✅ 適度放鬆練習\n簡單呼吸練習"
+        },
+        {
+          min: 4,
+          max: 7,
+          title: "微風無聊",
+          trait:
+            "行為／思想特徵:\n內在動機下降\n開始對當下環境抽離\n👉 精神疲勞或動機流失",
+          challenge:
+            "可能面對的挑戰:\n專注力及效能減弱\n對日常活動失去投入感",
+          advice:
+            "建議:\n✅ 從無聊中重建掌控感\n欣賞自己的無聊點子\n✅ 提升與他人互動\n主動與別人分享想法\n👉 重點在於：由行動引發動力"
+        },
+        {
+          min: 8,
+          max: 12,
+          title: "資深無聊",
+          trait:
+            "行為／思想特徵:\n較常出現拖延行為\n創意力高，是團體中的康樂組組長",
+          challenge:
+            "可能面對的挑戰:\n因拖延產生的自責及焦慮\n堆積未處理的壓力，容易影響情緒",
+          advice:
+            "建議:\n✅ 確立自我價值，欣賞自己的創意\n✅ 覺察壓力，多表達\n盡情感受無聊帶來的純粹快樂(正面情緒)\n找合適的人傾吓計，唔駛收埋收埋\n\n👉 重點在於：自我覺察及接納"
+        },
+        {
+          min: 13,
+          max: 16,
+          title: "無聊摩人",
+          trait:
+            "行為／思想特徵:\n觀察力高、喜歡留意身邊事物\n創意力超群，解難能力高, 從平凡中找出不平凡\n容易被標籤為「發夢」、\n「唔專心」",
+          challenge:
+            "可能面對的挑戰:\n現實生活通常較難獲取滿足感,長遠影響生活動\n力及熱情",
+          advice:
+            "建議:\n✅從「無聊」解鎖「無限」能力\n學會欣賞小事物的價值\n肯定自我能力\n慢慢找回生活熱情\n\n👉 重點在於：能力轉化及找到對的舞"
+        }
+      ];
+
+      const pages = {
+        start: document.getElementById("page-start"),
+        quiz: document.getElementById("page-quiz"),
+        result: document.getElementById("page-result"),
+        memo: document.getElementById("page-memo")
+      };
+
+      const nicknameInput = document.getElementById("nickname");
+      const quizList = document.getElementById("quiz-list");
+      const memoInput = document.getElementById("memo-input");
+      const memoList = document.getElementById("memo-list");
+      const scoreText = document.getElementById("score-text");
+      const resultTitle = document.getElementById("result-title");
+      const resultTrait = document.getElementById("result-trait");
+      const resultChallenge = document.getElementById("result-challenge");
+      const resultAdvice = document.getElementById("result-advice");
+
+      function getStorage() {
+        try {
+          localStorage.setItem("__ping__", "1");
+          localStorage.removeItem("__ping__");
+          return localStorage;
+        } catch (e) {
+          const memory = {};
+          return {
+            getItem: (k) => (Object.prototype.hasOwnProperty.call(memory, k) ? memory[k] : null),
+            setItem: (k, v) => {
+              memory[k] = String(v);
+            },
+            removeItem: (k) => {
+              delete memory[k];
+            }
+          };
+        }
+      }
+
+      const storage = getStorage();
+
+      function showPage(pageKey) {
+        Object.keys(pages).forEach((key) => pages[key].classList.toggle("hidden", key !== pageKey));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function showBlueAlert(icon, title, text = "") {
+        return Swal.fire({
+          icon,
+          title,
+          text,
+          confirmButtonColor: "#1f3b73",
+          background: "#eef6ff",
+          color: "#1f3b73",
+          cancelButtonColor: "#64748b"
+        });
+      }
+
+      function buildQuizOptions() {
+        quizList.innerHTML = "";
+        OPTIONS.forEach((option) => {
+          const label = document.createElement("label");
+          label.className =
+            "cursor-pointer flex items-start gap-3 rounded-2xl border-2 border-slate-800 bg-white p-3 active:scale-[0.99] transition";
+          label.innerHTML = `
+            <input type="checkbox" class="quiz-checkbox mt-1 h-6 w-6 shrink-0 accent-[#1f3b73]" />
+            <span class="text-[15px] leading-6 text-slate-700">${option}</span>
+          `;
+          quizList.appendChild(label);
+        });
+      }
+
+      function getScore() {
+        return Array.from(document.querySelectorAll(".quiz-checkbox")).filter((item) => item.checked).length;
+      }
+
+      function getResultRule(score) {
+        return RESULT_RULES.find((rule) => score >= rule.min && score <= rule.max);
+      }
+
+      function getMessages() {
+        try {
+          return JSON.parse(storage.getItem(STORAGE_KEYS.messages) || "[]");
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function setMessages(messages) {
+        storage.setItem(STORAGE_KEYS.messages, JSON.stringify(messages));
+      }
+
+      function renderMessages() {
+        const messages = getMessages();
+        memoList.innerHTML = "";
+        if (!messages.length) {
+          memoList.innerHTML =
+            "<p class='rounded-2xl border-2 border-slate-800 bg-white p-3 text-center text-sm font-bold text-slate-500'>未有留言，快啲貼第一張 Memo 啦！</p>";
+          return;
+        }
+
+        messages.forEach((entry, i) => {
+          const rotate = [-2, -1, 1, 2, 3][i % 5];
+          const card = document.createElement("article");
+          card.className = "rounded-2xl border-2 border-slate-800 bg-powder p-3 shadow";
+          card.style.transform = `rotate(${rotate}deg)`;
+          card.innerHTML = `
+            <p class="whitespace-pre-wrap break-words text-sm leading-6 text-slate-700">${entry.text}</p>
+            <p class="mt-2 text-right text-xs font-bold text-darkblue">- ${entry.name}</p>
+          `;
+          memoList.appendChild(card);
+        });
+      }
+
+      function setResultView(score) {
+        const result = getResultRule(score);
+        scoreText.textContent = `${score} / 16`;
+        resultTitle.textContent = `${result.title}`;
+        resultTrait.textContent = result.trait;
+        resultChallenge.textContent = result.challenge;
+        resultAdvice.textContent = result.advice;
+      }
+
+      document.getElementById("start-btn").addEventListener("click", () => {
+        const nickname = (nicknameInput.value || "").trim();
+        if (!nickname) {
+          showBlueAlert("warning", "請先輸入一個神祕的名稱喔！");
+          return;
+        }
+        storage.setItem(STORAGE_KEYS.nickname, nickname);
+        showPage("quiz");
+      });
+
+      document.getElementById("result-btn").addEventListener("click", () => {
+        const score = getScore();
+        if (score === 0) {
+          showBlueAlert("info", "請至少剔選一項行為先可以睇結果。");
+          return;
+        }
+        storage.setItem(STORAGE_KEYS.score, String(score));
+        setResultView(score);
+        showPage("result");
+      });
+
+      document.getElementById("to-memo-btn").addEventListener("click", () => {
+        renderMessages();
+        showPage("memo");
+      });
+
+      document.getElementById("add-memo-btn").addEventListener("click", () => {
+        const text = (memoInput.value || "").trim();
+        const name = (storage.getItem(STORAGE_KEYS.nickname) || "神祕人").trim();
+        if (!text) {
+          showBlueAlert("info", "留低一句無聊建議先啦～");
+          return;
+        }
+        const messages = getMessages();
+        messages.push({ text, name, ts: Date.now() });
+        setMessages(messages);
+        memoInput.value = "";
+        renderMessages();
+      });
+
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        storage.removeItem(STORAGE_KEYS.score);
+        document.querySelectorAll(".quiz-checkbox").forEach((box) => {
+          box.checked = false;
+        });
+        memoInput.value = "";
+        showPage("start");
+      });
+
+      document.getElementById("clear-messages-btn").addEventListener("click", async () => {
+        const result = await Swal.fire({
+          icon: "warning",
+          title: "確定要清除所有留言？",
+          text: "清除後就無法還原。",
+          showCancelButton: true,
+          confirmButtonText: "確定清除",
+          cancelButtonText: "取消",
+          confirmButtonColor: "#1f3b73",
+          background: "#eef6ff",
+          color: "#1f3b73",
+          cancelButtonColor: "#64748b"
+        });
+        if (!result.isConfirmed) return;
+        setMessages([]);
+        renderMessages();
+        showBlueAlert("success", "留言已清除");
+      });
+
+      const qrImage = document.getElementById("qr-image");
+      const qrFallback = document.getElementById("qr-fallback");
+      qrImage.addEventListener("error", () => {
+        qrImage.classList.add("hidden");
+        qrFallback.classList.remove("hidden");
+        qrFallback.classList.add("flex");
+      });
+
+      const savedName = storage.getItem(STORAGE_KEYS.nickname) || "";
+      if (savedName) nicknameInput.value = savedName;
+
+      buildQuizOptions();
+      renderMessages();
+      showPage("start");
+    </script>
+  </body>
+</html>
